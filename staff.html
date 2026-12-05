@@ -107,7 +107,7 @@ document.getElementById("staffForm").onsubmit = async function(e) {
       }
     });
 
-    if (error) throw error;
+    if (error) throw error;console.log("Function response:", data);
     if (data?.error) throw new Error(data.error);
 
     alert(
