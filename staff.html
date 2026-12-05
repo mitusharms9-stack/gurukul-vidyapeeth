@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Management</title>
+<style>
+body{margin:0;background:#f0f5fc;font-family:Arial;color:#18304b}
+header{background:#073b78;color:white;padding:20px}
+main{padding:16px;max-width:600px;margin:auto}
+.box{background:white;padding:18px;border-radius:12px;margin-bottom:18px}
+h2{color:#073b78}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd6e2;border-radius:7px}
+button{padding:12px;background:#073b78;color:white;border:0;border-radius:7px;margin-top:8px}
+.record{background:#edf4ff;padding:13px;margin-top:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h2>👩‍🏫 Staff Management</h2>Gurukul Vidyapeeth Public School</header>
+<main>
+<div class="box">
+<h2>Add Staff Details</h2>
+<form id="staffForm">
+<input id="name" placeholder="Staff Name" required>
+<input id="mobile" type="tel" placeholder="Mobile Number" required>
+<input id="email" type="email" placeholder="Email Address">
+<input id="designation" placeholder="Designation (Teacher, Clerk etc.)" required>
+<select id="role">
+<option>Staff</option>
+<option>Teacher</option>
+<option>Accountant</option>
+</select>
+<button type="submit">Add Staff</button>
+</form>
+<p style="font-size:13px;color:#66758a">This demo stores staff details in this browser only. It does not create login accounts.</p>
+</div>
+<div class="box">
+<h2>Staff List</h2>
+<div id="staffList">No staff added yet.</div>
+</div>
+<a href="dashboard.html">← Back to Dashboard</a>
+</main>
+<script>
+
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(
+  "https://dxdnooksfvlfijzwfaan.supabase.co",
+  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+);
+
+// Load staff records from Supabase
+async function showStaff() {
+  const list = document.getElementById("staffList");
+  list.textContent = "Loading staff...";
+
+  const { data, error } = await sb
+    .from("Staff")
+    .select("LoginId, Name, Phone, Email, Designation, Role")
+    .order("id");
+
+  if (error) {
+    list.textContent = "Staff list could not be loaded.";
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data || data.length === 0) {
+    list.textContent = "No staff added yet.";
+    return;
+  }
+
+  data.filter(s => s.Role === "staff").forEach((s, i) => {
+    const record = document.createElement("div");
+    record.className = "record";
+
+    const details = [
+      `${i + 1}. ${s.Name || ""}`,
+      `Login ID: ${s.LoginId || ""}`,
+      s.Designation || "",
+      `Mobile: ${s.Phone || ""}`,
+      `Email: ${s.Email || "Not provided"}`,
+      `Role: ${s.Role}`
+    ];
+
+    record.textContent = details.join("\n");
+    list.appendChild(record);
+  });
+}
+
+// Create staff login account
+document.getElementById("staffForm").onsubmit = async function(e) {
+  e.preventDefault();
+
+  const button = this.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+
+  try {
+    const { data, error } = await sb.functions.invoke("create-staff", {
+      body: {
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("mobile").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        designation: document.getElementById("designation").value.trim()
+      }
+    });
+
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+
+    alert(
+      "Staff account created!\n" +
+      "Login ID: " + data.loginId +
+      "\nTemporary Password: " + data.temporaryPassword
+    );
+
+    this.reset();
+    await showStaff();
+
+  } catch (error) {
+    alert("Error: " + (error.message || "Staff account could not be created."));
+  } finally {
+    if (button) button.disabled = false;
+  }
+};
+
+showStaff();
+
+async function checkAccess() {
+  const { data, error } = await sb.auth.getSession();
+
+  if (error || !data.session) {
+    location.replace("login.html");
+    return;
+  }
+
+  const { data: staff, error: staffError } = await sb
+    .from("Staff")
+    .select("Role, Active")
+    .eq("user_id", data.session.user.id)
+    .eq("Active", true)
+    .maybeSingle();
+
+  if (
+  staffError ||
+  !staff ||
+  !staff.Active ||
+  staff.Role !== "super_admin"
+) {
+  await sb.auth.signOut();
+  location.replace("login.html");
+  return;
+  }
+
+  document.body.style.visibility = "visible";
+}
+
+document.body.style.visibility = "hidden";
+checkAccess().catch(() => location.replace("login.html"));
+</script>
+</body>
+</html>

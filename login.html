@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gurukul School Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaf2ff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login{background:white;width:100%;max-width:380px;padding:30px 24px;border-radius:15px;box-shadow:0 5px 25px #b9cbe0;text-align:center}
+.logo{font-size:45px}
+h2{color:#073b78}
+p{color:#66758a}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #cbd5e1;border-radius:7px;font-size:16px}
+button{width:100%;padding:14px;background:#073b78;color:white;border:0;border-radius:7px;font-size:16px;margin-top:12px}
+#message{font-size:14px;overflow-wrap:anywhere}
+a{color:#073b78;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="login">
+  <div class="logo">🏫</div>
+  <h2>Gurukul Vidyapeeth</h2>
+  <p>School Management Portal</p>
+  <form id="loginForm">
+    <input id="email" type="text" placeholder="Owner Email / Staff Login ID" required>
+    <input id="password" type="password" placeholder="Password" required>
+    <button id="loginButton" type="submit">Login</button>
+  </form><
+  <p id="message"></p>
+  <a href="index.html">← Back to Home</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://dxdnooksfvlfijzwfaan.supabase.co";
+const SUPABASE_KEY = "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW";
+
+const message = document.getElementById("message");
+
+if (!window.supabase) {
+  message.textContent = "Supabase library load nahi hui. Internet check karein.";
+} else {
+  const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+    message.textContent = "Please wait...";
+
+    const email = document.getElementById("email").value.trim();
+    const loginInput = email.trim().toLowerCase();
+
+const loginEmail = loginInput.includes("@")
+  ? loginInput
+  : `${loginInput}@staff.gurukul.invalid`;
+    const password = document.getElementById("password").value;
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginEmail,
+        password
+      });
+      if (error) throw error;
+
+      const { data: staff, error: staffError } = await supabase
+        .from("Staff")
+        .select("Role, Active")
+        .eq("user_id", data.user.id)
+        .eq("Active", true)
+        .maybeSingle();
+
+      if (
+  staffError ||
+  !staff ||
+  !["super_admin", "staff"].includes(staff.Role)
+) {
+  await supabase.auth.signOut();
+  throw new Error("Active staff account not found.");
+      }
+
+      message.textContent = "Login successful!";
+      window.location.href = "dashboard.html";
+    } catch (error) {
+      message.textContent = error.message || "Login failed.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>
