@@ -1,8 +1,9 @@
-DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="v!iewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>School Gallery - Gurukul Vidyapeeth</title>
 
 <style>
@@ -19,7 +20,7 @@ header {
   background: #073b78;
   color: white;
   text-align: center;
-  padding: 25px 12px;
+  padding: 22px 12px;
 }
 
 main {
@@ -30,6 +31,31 @@ main {
 
 h2 { color: #073b78; }
 
+#uploadBox {
+  display: none;
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 22px;
+}
+
+button {
+  background: #073b78;
+  color: white;
+  border: 0;
+  padding: 11px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button:disabled { opacity: 0.6; }
+
+#status {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -38,7 +64,7 @@ h2 { color: #073b78; }
 
 .gallery img {
   width: 100%;
-  height: 150px;
+  height: 180px;
   object-fit: cover;
   border-radius: 10px;
   background: #ddd;
@@ -72,23 +98,156 @@ footer {
 </header>
 
 <main>
-  <h2>School Memories</h2>
 
-  <div class="gallery">
-    <img src="https://placehold.co/400x300?text=School+Photo+1" alt="School photo 1">
-    <img src="https://placehold.co/400x300?text=School+Photo+2" alt="School photo 2">
-    <img src="https://placehold.co/400x300?text=School+Photo+3" alt="School photo 3">
-    <img src="https://placehold.co/400x300?text=School+Photo+4" alt="School photo 4">
-    <img src="https://placehold.co/400x300?text=School+Photo+5" alt="School photo 5">
-    <img src="https://placehold.co/400x300?text=School+Photo+6" alt="School photo 6">
+  <section id="uploadBox">
+    <h2>Upload School Photos</h2>
+    <input type="file" id="photoFiles" accept="image/*" multiple>
+    <br>
+    <button id="uploadBtn">Upload Photos</button>
+    <p id="status"></p>
+  </section>
+
+  <h2>School Memories</h2>
+  <div class="gallery" id="gallery">
+    Loading photos...
   </div>
 
   <a class="back" href="index.html">← Back to Home</a>
+
 </main>
 
 <footer>
   © Gurukul Vidyapeeth Public School
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const sb = window.supabase.createClient(
+  "https://dxdnooksfvlfijzwfaan.supabase.co",
+  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+);
+
+const bucket = "school-gallery";
+
+async function checkUploadPermission() {
+  const { data: sessionData } = await sb.auth.getSession();
+
+  if (!sessionData.session) return;
+
+  const userId = sessionData.session.user.id;
+
+  const { data: staff, error } = await sb
+    .from("Staff")
+    .select("Role, Active, GalleryUpload")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (
+    staff &&
+    staff.Active === true &&
+    (
+      staff.Role === "super_admin" ||
+      staff.GalleryUpload === true
+    )
+  ) {
+    document.getElementById("uploadBox").style.display = "block";
+  }
+}
+
+async function loadPhotos() {
+  const gallery = document.getElementById("gallery");
+  gallery.textContent = "Loading photos...";
+
+  const { data, error } = await sb.storage
+    .from(bucket)
+    .list("", {
+      limit: 100,
+      sortBy: { column: "created_at", order: "desc" }
+    });
+
+  if (error) {
+    gallery.textContent = "Photos could not be loaded.";
+    console.error(error);
+    return;
+  }
+
+  gallery.replaceChildren();
+
+  const photos = (data || []).filter(file =>
+    file.name && file.name !== ".emptyFolderPlaceholder"
+  );
+
+  if (photos.length === 0) {
+    gallery.textContent = "No photos uploaded yet.";
+    return;
+  }
+
+  photos.forEach(file => {
+    const { data: urlData } = sb.storage
+      .from(bucket)
+      .getPublicUrl(file.name);
+
+    const img = document.createElement("img");
+    img.src = urlData.publicUrl;
+    img.alt = "School photo";
+    gallery.appendChild(img);
+  });
+}
+
+document.getElementById("uploadBtn").addEventListener("click", async () => {
+  const input = document.getElementById("photoFiles");
+  const button = document.getElementById("uploadBtn");
+  const status = document.getElementById("status");
+
+  if (!input.files || input.files.length === 0) {
+    status.textContent = "Please select photos first.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Uploading photos...";
+
+  try {
+    for (const file of input.files) {
+      if (!file.type.startsWith("image/")) {
+        throw new Error("Please select image files only.");
+      }
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = Date.now() + "_" +
+        Math.random().toString(36).slice(2) + "_" + safeName;
+
+      const { error } = await sb.storage
+        .from(bucket)
+        .upload(filePath, file);
+
+      if (error) throw error;
+    }
+
+    status.textContent = "Photos uploaded successfully!";
+    input.value = "";
+    await loadPhotos();
+
+  } catch (error) {
+    status.textContent = "Upload failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function startGallery() {
+  await checkUploadPermission();
+  await loadPhotos();
+}
+
+startGallery();
+</script>
 
 </body>
 </html>
