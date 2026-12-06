@@ -33,13 +33,14 @@ footer{text-align:center;padding:20px;color:#66758a}
 <p>Manage your school from one place.</p>
 
 <div class="grid">
-<a class="card" href="students.html"><span>👨‍🎓</span><b>Students</b></a>
-<a class="card" href="fees.html"><span>💰</span><b>Fees</b></a>
-<a class="card" href="attendance.html"><span>📋</span><b>Attendance</b></a>
-<a class="card" href="results.html"><span>📝</span><b>Results</b></a>
+<a class="card staff-option" href="students.html"><span>👨‍🎓</span><b>Students</b></a>
+<a class="card staff-option" href="fees.html"><span>💰</span><b>Fees</b></a>
+<a class="card staff-option" href="attendance.html"><span>📋</span><b>Attendance</b></a>
+<a class="card staff-option" href="results.html"><span>📝</span><b>Results</b></a>
+
 <a class="card" href="staff.html"><span>👩‍🏫</span><b>Staff</b></a>
 <a class="card" href="reports.html"><span>📊</span><b>Reports</b></a>
-<a class="card" href="notices.html"><span>📢</span><b>Notices</b></a>
+<a class="card staff-option" href="notices.html"><span>📢</span><b>Notices</b></a>
 <a class="card" href="gallery.html"><span>🖼️</span><b>Gallery</b></a>
 </div>
 
@@ -117,6 +118,14 @@ async function checkAccess() {
     await sb.auth.signOut();
     location.replace("login.html");
     return;
+  }if (staff.Role === "staff") {
+  document.querySelectorAll(".card:not(.staff-option)").forEach(card => {
+    card.style.display = "none";
+  });
+  }if (staff.Role === "staff") {
+  document.querySelectorAll(".card:not(.staff-option)").forEach(card => {
+    card.style.display = "none";
+  });
   }
 const welcome = document.getElementById("welcomeTitle");
 const role = staff.Role;
