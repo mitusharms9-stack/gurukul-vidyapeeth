@@ -41,51 +41,84 @@ button{padding:12px;background:#073b78;color:white;border:0;border-radius:7px;ma
 </div>
 <a href="dashboard.html">← Back to Dashboard</a>
 </main>
-<script>
 
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb = window.supabase.createClient(
   "https://dxdnooksfvlfijzwfaan.supabase.co",
   "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
 );
 
-// Load staff records from Supabase
+// Load staff records
 async function showStaff() {
   const list = document.getElementById("staffList");
   list.textContent = "Loading staff...";
 
   const { data, error } = await sb
     .from("Staff")
-    .select("LoginId, Name, Phone, Email, Designation, Role")
+    .select("LoginId, Name, Phone, Email, Designation, Role, GalleryUpload")
     .order("id");
 
   if (error) {
-    list.textContent = "Staff list could not be loaded.";
+    list.textContent = "Staff list could not be loaded: " + error.message;
     return;
   }
 
   list.replaceChildren();
 
-  if (!data || data.length === 0) {
+  const staffMembers = (data || []).filter(s => s.Role === "staff");
+
+  if (staffMembers.length === 0) {
     list.textContent = "No staff added yet.";
     return;
   }
 
-  data.filter(s => s.Role === "staff").forEach((s, i) => {
+  staffMembers.forEach((s, i) => {
     const record = document.createElement("div");
     record.className = "record";
 
-    const details = [
-      `${i + 1}. ${s.Name || ""}`,
-      `Login ID: ${s.LoginId || ""}`,
-      s.Designation || "",
-      `Mobile: ${s.Phone || ""}`,
-      `Email: ${s.Email || "Not provided"}`,
-      `Role: ${s.Role}`
-    ];
+    const details = document.createElement("p");
+    details.textContent =
+      `${i + 1}. ${s.Name || ""}\n` +
+      `Login ID: ${s.LoginId || ""}\n` +
+      `Designation: ${s.Designation || ""}\n` +
+      `Mobile: ${s.Phone || ""}\n` +
+      `Email: ${s.Email || "Not provided"}`;
 
-    record.textContent = details.join("\n");
+    const label = document.createElement("label");
+    label.style.display = "block";
+    label.style.marginTop = "10px";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = s.GalleryUpload === true;
+
+    const permissionText = document.createElement("span");
+    permissionText.textContent = " Gallery Upload Permission";
+
+    checkbox.addEventListener("change", async () => {
+      checkbox.disabled = true;
+
+      const { error } = await sb
+        .from("Staff")
+        .update({ GalleryUpload: checkbox.checked })
+        .eq("LoginId", s.LoginId);
+
+      checkbox.disabled = false;
+
+      if (error) {
+        checkbox.checked = !checkbox.checked;
+        alert("Permission update failed: " + error.message);
+      } else {
+        alert(
+          s.Name + " Gallery Permission " +
+          (checkbox.checked ? "ON" : "OFF")
+        );
+      }
+    });
+
+    label.append(checkbox, permissionText);
+    record.append(details, label);
     list.appendChild(record);
   });
 }
@@ -107,7 +140,7 @@ document.getElementById("staffForm").onsubmit = async function(e) {
       }
     });
 
-    if (error) throw error;console.log("Function response:", data);
+    if (error) throw error;
     if (data?.error) throw new Error(data.error);
 
     alert(
@@ -126,8 +159,7 @@ document.getElementById("staffForm").onsubmit = async function(e) {
   }
 };
 
-showStaff();
-
+// Check Super Admin access
 async function checkAccess() {
   const { data, error } = await sb.auth.getSession();
 
@@ -143,22 +175,19 @@ async function checkAccess() {
     .eq("Active", true)
     .maybeSingle();
 
-  if (
-  staffError ||
-  !staff ||
-  !staff.Active ||
-  staff.Role !== "super_admin"
-) {
-  await sb.auth.signOut();
-  location.replace("login.html");
-  return;
+  if (staffError || !staff || staff.Role !== "super_admin") {
+    await sb.auth.signOut();
+    location.replace("login.html");
+    return;
   }
 
   document.body.style.visibility = "visible";
+  await showStaff();
 }
 
 document.body.style.visibility = "hidden";
 checkAccess().catch(() => location.replace("login.html"));
 </script>
+
 </body>
 </html>
