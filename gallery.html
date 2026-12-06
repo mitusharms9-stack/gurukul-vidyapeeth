@@ -108,7 +108,28 @@ footer {
   </section>
 
   <h2>School Memories</h2>
-  <div class="gallery" id="gallery"><div id="deleteStatus">
+  <div class="gallery" id="gallery"><div id="photoViewer" style="
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.95);
+z-index:9999;
+align-items:center;
+justify-content:center;
+padding:15px;
+">
+  <button id="closeViewer" style="
+  position:absolute;
+  top:15px;
+  right:15px;
+  font-size:24px;
+  background:#fff;
+  color:#000;
+  ">✕</button>
+
+  <img id="zoomPhoto" src="" alt="Zoomed school photo"
+  style="max-width:100%;max-height:90vh;object-fit:contain;">
+  </div><div id="deleteStatus">
     
   </div>
     Loading photos...
@@ -200,7 +221,12 @@ async function loadPhotos() {
     const img = document.createElement("img");
     img.src = urlData.publicUrl;
     img.alt = "School photo";
-    gallery.appendChild(img);if (isSuperAdmin) {
+    gallery.appendChild(img);img.style.cursor = "zoom-in";
+
+img.addEventListener("click", () => {
+  document.getElementById("zoomPhoto").src = img.src;
+  document.getElementById("photoViewer").style.display = "flex";
+});if (isSuperAdmin) {
   const deleteBtn = document.createElement("button");
   deleteBtn.textContent = "Delete Photo";
   deleteBtn.style.background = "#c62828";
@@ -271,7 +297,17 @@ async function startGallery() {
   await loadPhotos();
 }
 
-startGallery();
+startGallery();document.getElementById("closeViewer").addEventListener("click", () => {
+  document.getElementById("photoViewer").style.display = "none";
+  document.getElementById("zoomPhoto").src = "";
+});
+
+document.getElementById("photoViewer").addEventListener("click", (e) => {
+  if (e.target.id === "photoViewer") {
+    document.getElementById("photoViewer").style.display = "none";
+    document.getElementById("zoomPhoto").src = "";
+  }
+});
 </script>
 
 </body>
