@@ -22,7 +22,7 @@ button{padding:12px 18px;background:#073b78;color:white;border:0;border-radius:7
 <main>
 <div class="box">
 <h2>Add New Student</h2>
-<form id="studentForm">
+< form id="studentForm">
 <input id="name" placeholder="Student Name" required>
 <input id="father" placeholder="Father's Name" required>
 <select id="className" required>
@@ -140,7 +140,7 @@ async function showStudents() {
     const item = document.createElement("div");
     item.className = "student";
     item.textContent =
-      `${i + 1}. ${s.Name}\nFather: ${s.FatherName || ""}\nClass: ${s.Class || ""}\nMobile: ${s.Mobile || ""}\nRoll No: ${s.RollNumber || ""}`;
+      `${i + 1}. ${s.Name}\nFather: ${s.FatherName || ""}\nClass: ${s.Class || ""}\nMobile: ${s.Mobile || ""}\nDOB: ${s.DOB || ""}\nAddress: ${s.Address || ""}\nRoll No: ${s.RollNumber || ""}`;
     list.appendChild(item);
   });
 }
@@ -152,6 +152,8 @@ document.getElementById("studentForm").onsubmit = async function(e) {
     Name: document.getElementById("name").value.trim(),
     FatherName: document.getElementById("father").value.trim(),
     Mobile: document.getElementById("mobile").value.trim(),
+    DOB: document.getElementById("dob").value,
+Address: document.getElementById("address").value.trim(),
     Class: document.getElementById("className").value.trim(),
     RollNumber: document.getElementById("roll").value.trim()
   });
@@ -160,7 +162,7 @@ document.getElementById("studentForm").onsubmit = async function(e) {
     alert("Error: " + error.message);
     return;
   }
-
+console.log("Student insert completed");
   alert("Student added successfully!");
   this.reset();
   showStudents();
