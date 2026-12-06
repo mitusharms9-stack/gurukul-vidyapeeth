@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Results</title>
+<style>
+body{margin:0;background:#f0f5fc;font-family:Arial;color:#18304b}
+header{background:#073b78;color:white;padding:20px}
+main{padding:16px;max-width:600px;margin:auto}
+.box{background:white;padding:18px;border-radius:12px;margin-bottom:18px}
+h2{color:#073b78}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd6e2;border-radius:7px}
+button{padding:12px;background:#073b78;color:white;border:0;border-radius:7px;margin-top:10px}
+.record{background:#edf4ff;padding:14px;margin-top:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h2>📝 Exam & Result Management</h2>Gurukul Vidyapeeth Public School</header>
+<main>
+<div class="box">
+<h2>Add Student Result</h2>
+<form id="resultForm">
+<select id="student" required>
+  <option value="">Loading Students...</option>
+</select>
+<select id="className" required>
+<option value="">Select Class</option>
+<option>Nursery</option><option>LKG</option><option>UKG</option>
+<option>Class 1</option><option>Class 2</option><option>Class 3</option>
+<option>Class 4</option><option>Class 5</option><option>Class 6</option>
+<option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+</select>
+<select id="exam" required>
+<option value="">Select Exam</option>
+<option>Unit Test</option>
+<option>Half Yearly</option>
+<option>Annual</option>
+</select>
+<input id="subject" placeholder="Subject" required>
+<input id="marks" type="number" min="0" placeholder="Marks Obtained" required>
+<input id="maximum" type="number" min="1" placeholder="Maximum Marks" required>
+<button type="submit">Save Result</button>
+</form>
+</div>
+<div class="box">
+<h2>Result Records</h2>
+<div id="records">No results yet.</div>
+</div>
+<a href="dashboard.html">← Back to Dashboard</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(
+  "https://dxdnooksfvlfijzwfaan.supabase.co",
+  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+);
+
+document.body.style.visibility = "hidden";
+
+async function checkAccess() {
+  const { data, error } = await sb.auth.getSession();
+
+  if (error || !data.session) {
+    location.replace("login.html");
+    return;
+  }
+
+  const { data: staff, error: staffError } = await sb
+    .from("Staff")
+    .select("Role, Active")
+    .eq("user_id", data.session.user.id)
+    .eq("Active", true)
+    .maybeSingle();
+
+  if (staffError || !staff ||
+      !["super_admin", "staff"].includes(staff.Role)) {
+    await sb.auth.signOut();
+    location.replace("login.html");
+    return;
+  }
+
+  document.body.style.visibility = "visible";
+  await loadStudents();
+  await showResults();
+}
+
+async function loadStudents() {
+  const select = document.getElementById("student");
+  select.innerHTML = '<option value="">Select Student</option>';
+
+  const { data, error } = await sb
+    .from("Students")
+    .select("id, Name, Class")
+    .order("Name");
+
+  if (error) {
+    alert("Student Error: " + error.message);
+    return;
+  }
+
+  data.forEach(s => {
+    const option = document.createElement("option");
+    option.value = s.id;
+    option.textContent = s.Name + " (" + (s.Class || "") + ")";
+    option.dataset.name = s.Name;
+    option.dataset.class = s.Class || "";
+    select.appendChild(option);
+  });
+}
+
+document.getElementById("student").addEventListener("change", function() {
+  const selected = this.options[this.selectedIndex];
+  if (selected.dataset.class) {
+    document.getElementById("className").value = selected.dataset.class;
+  }
+});
+
+async function showResults() {
+  const records = document.getElementById("records");
+  records.textContent = "Loading results...";
+
+  const { data, error } = await sb
+    .from("Results")
+    .select("*")
+    .order("id", { ascending: false });
+
+  if (error) {
+    records.textContent = "Error: " + error.message;
+    return;
+  }
+
+  records.replaceChildren();
+
+  if (!data.length) {
+    records.textContent = "No results yet.";
+    return;
+  }
+
+  data.forEach(r => {
+    const item = document.createElement("div");
+    item.className = "record";
+
+    const percentage = Number(r.MaxMarks) > 0
+      ? (Number(r.ObtainedMarks) / Number(r.MaxMarks) * 100).toFixed(2)
+      : "0.00";
+
+    item.textContent =
+      r.StudentName + " (" + r.Class + ")" +
+      "\n" + r.Exam + " — " + r.Subject +
+      "\nMarks: " + r.ObtainedMarks + "/" + r.MaxMarks +
+      "\nPercentage: " + percentage + "%" +
+      "\nStatus: " + (Number(percentage) >= 33 ? "Pass" : "Fail");
+
+    records.appendChild(item);
+  });
+}
+
+document.getElementById("resultForm").onsubmit = async function(e) {
+  e.preventDefault();
+
+  const student = document.getElementById("student");
+  const selected = student.options[student.selectedIndex];
+
+  if (!student.value) {
+    alert("Please select a student.");
+    return;
+  }
+
+  const marks = Number(document.getElementById("marks").value);
+  const maximum = Number(document.getElementById("maximum").value);
+
+  if (maximum <= 0 || marks < 0 || marks > maximum) {
+    alert("Please enter valid marks.");
+    return;
+  }
+
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const { error } = await sb.from("Results").insert({
+      StudentId: Number(student.value),
+      StudentName: selected.dataset.name,
+      Class: document.getElementById("className").value,
+      Exam: document.getElementById("exam").value,
+      Subject: document.getElementById("subject").value,
+      MaxMarks: maximum,
+      ObtainedMarks: marks,
+      Date: new Date().toISOString().slice(0, 10)
+    });
+
+    if (error) throw error;
+
+    alert("Result saved successfully!");
+    this.reset();
+    await showResults();
+
+  } catch (error) {
+    alert("Result Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+checkAccess().catch(error => {
+  alert("Error: " + error.message);
+  location.replace("login.html");
+});
+</script>
+</body>
+</html>
