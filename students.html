@@ -58,7 +58,7 @@ const sb = window.supabase.createClient(
 
 document.body.style.visibility = "hidden";
 
-async function checkStudentAccess() {
+ async function checkStudentAccess() {
   const { data, error } = await sb.auth.getSession();
 
   if (error || !data.session) {
@@ -83,6 +83,7 @@ async function checkStudentAccess() {
   document.body.style.visibility = "visible";
   await showStudents();
 }
+
 
 async function showStudents() {
   const list = document.getElementById("studentList");
@@ -115,16 +116,76 @@ async function showStudents() {
   filtered.forEach((s, i) => {
     const item = document.createElement("div");
     item.className = "student";
-    item.textContent =
+
+    const details = document.createElement("p");
+    details.textContent =
       `${i + 1}. ${s.Name || ""}
 Father: ${s.FatherName || ""}
 Class: ${s.Class || ""}
 DOB: ${s.DOB || ""}
 Mobile: ${s.Mobile || ""}
 Address: ${s.Address || ""}`;
+
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Edit";
+    editBtn.onclick = () => editStudent(s);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = () => deleteStudent(s.id);
+
+    item.append(details, editBtn, deleteBtn);
     list.appendChild(item);
   });
 }
+
+async function editStudent(s) {
+  const name = prompt("Student Name:", s.Name || "");
+  if (name === null) return;
+
+  const father = prompt("Father's Name:", s.FatherName || "");
+  if (father === null) return;
+
+  const className = prompt("Class:", s.Class || "");
+  if (className === null) return;
+
+  const { error } = await sb
+    .from("Students")
+    .update({
+      Name: name.trim(),
+      FatherName: father.trim(),
+      Class: className.trim()
+    })
+    .eq("id", s.id);
+
+  if (error) {
+    alert("Edit Error: " + error.message);
+    return;
+  }
+
+  alert("Student updated successfully!");
+  await showStudents();
+}
+
+async function deleteStudent(id) {
+  if (!confirm("Are you sure you want to delete this student?")) {
+    return;
+  }
+
+  const { error } = await sb
+    .from("Students")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Delete Error: " + error.message);
+    return;
+  }
+
+  alert("Student deleted successfully!");
+  await showStudents();
+}
+
 
 document.getElementById("studentForm").onsubmit = async function(e) {
   e.preventDefault();
