@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Gallery - Gurukul Vidyapeeth</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0f5fc;
+  color: #18304b;
+}
+
+header {
+  background: #073b78;
+  color: white;
+  text-align: center;
+  padding: 25px 12px;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 18px;
+}
+
+h2 { color: #073b78; }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.gallery img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #ddd;
+}
+
+.back {
+  display: inline-block;
+  margin: 22px 0;
+  color: #073b78;
+  font-weight: bold;
+}
+
+footer {
+  background: #073b78;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+
+@media(max-width:600px) {
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Gurukul Vidyapeeth Public School</h1>
+  <p>Our School Gallery</p>
+</header>
+
+<main>
+  <h2>School Memories</h2>
+
+  <div class="gallery">
+    <img src="https://placehold.co/400x300?text=School+Photo+1" alt="School photo 1">
+    <img src="https://placehold.co/400x300?text=School+Photo+2" alt="School photo 2">
+    <img src="https://placehold.co/400x300?text=School+Photo+3" alt="School photo 3">
+    <img src="https://placehold.co/400x300?text=School+Photo+4" alt="School photo 4">
+    <img src="https://placehold.co/400x300?text=School+Photo+5" alt="School photo 5">
+    <img src="https://placehold.co/400x300?text=School+Photo+6" alt="School photo 6">
+  </div>
+
+  <a class="back" href="index.html">← Back to Home</a>
+</main>
+
+<footer>
+  © Gurukul Vidyapeeth Public School
+</footer>
+
+</body>
+</html>
