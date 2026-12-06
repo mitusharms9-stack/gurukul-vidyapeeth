@@ -108,7 +108,9 @@ footer {
   </section>
 
   <h2>School Memories</h2>
-  <div class="gallery" id="gallery">
+  <div class="gallery" id="gallery"><div id="deleteStatus">
+    
+  </div>
     Loading photos...
   </div>
 
@@ -129,7 +131,7 @@ const sb = window.supabase.createClient(
 );
 
 const bucket = "school-gallery";
-
+let isSuperAdmin = false;
 async function checkUploadPermission() {
   const { data: sessionData } = await sb.auth.getSession();
 
@@ -156,7 +158,9 @@ async function checkUploadPermission() {
       staff.GalleryUpload === true
     )
   ) {
-    document.getElementById("uploadBox").style.display = "block";
+    document.getElementById("uploadBox").style.display = "block";if (staff.Role === "super_admin") {
+  isSuperAdmin = true;
+    }
   }
 }
 
@@ -196,7 +200,28 @@ async function loadPhotos() {
     const img = document.createElement("img");
     img.src = urlData.publicUrl;
     img.alt = "School photo";
-    gallery.appendChild(img);
+    gallery.appendChild(img);if (isSuperAdmin) {
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "Delete Photo";
+  deleteBtn.style.background = "#c62828";
+
+  deleteBtn.onclick = async () => {
+    if (!confirm("Kya aap ye photo delete karna chahte hain?")) return;
+
+    const { error } = await sb.storage
+      .from(bucket)
+      .remove([file.name]);
+
+    if (error) {
+      alert("Photo delete nahi hui: " + error.message);
+    } else {
+      alert("Photo delete ho gayi!");
+      await loadPhotos();
+    }
+  };
+
+  gallery.appendChild(deleteBtn);
+    }
   });
 }
 
