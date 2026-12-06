@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Us - Gurukul Vidyapeeth</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5fc;font-family:Arial,sans-serif;color:#18304b;line-height:1.6}
+header{background:#073b78;color:white;padding:25px 16px;text-align:center}
+header h1{margin:0}
+main{max-width:850px;margin:auto;padding:18px}
+.box{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #00000010}
+h2{color:#073b78;margin-top:0}
+footer{background:#073b78;color:white;text-align:center;padding:16px}
+a{color:#073b78;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Gurukul Vidyapeeth Public School</h1>
+<p>Learning Today, Leading Tomorrow</p>
+</header>
+
+<main>
+<div class="box">
+<h2>About Our School</h2>
+<p>Welcome to Gurukul Vidyapeeth Public School. We are committed to providing quality education in a safe, caring and inspiring environment.</p>
+<p>Our aim is to help every student develop knowledge, confidence, discipline, creativity and good values.</p>
+</div>
+
+<div class="box">
+<h2>Our Vision</h2>
+<p>To develop responsible, confident and knowledgeable individuals who contribute positively to society.</p>
+</div>
+
+<div class="box">
+<h2>Our Mission</h2>
+<p>To provide meaningful learning opportunities, encourage curiosity and build strong moral values in every student.</p>
+</div>
+
+<div class="box">
+<h2>Our Facilities</h2>
+<ul>
+<li>Student-friendly classrooms</li>
+<li>Qualified and dedicated teachers</li>
+<li>Academic and co-curricular activities</li>
+<li>Sports and physical education</li>
+<li>Focus on discipline and character building</li>
+</ul>
+</div>
+
+<div class="box">
+<h2>Our Motto</h2>
+<p><b>Knowledge, Discipline and Excellence.</b></p>
+</div>
+
+<a href="index.html">← Back to Home</a>
+</main>
+
+<footer>
+<p>© Gurukul Vidyapeeth Public School</p>
+</footer>
+
+</body>
+</html>
