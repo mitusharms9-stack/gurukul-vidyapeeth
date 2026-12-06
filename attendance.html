@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Attendance</title>
+<style>
+body{margin:0;background:#f0f5fc;font-family:Arial;color:#18304b}
+header{background:#073b78;color:white;padding:20px}
+main{padding:16px;max-width:600px;margin:auto}
+.box{background:white;padding:18px;border-radius:12px;margin-bottom:18px}
+h2{color:#073b78}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd6e2;border-radius:7px}
+button{padding:12px;background:#073b78;color:white;border:0;border-radius:7px;margin:5px}
+.record{background:#edf4ff;padding:12px;margin-top:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h2>📋 Attendance Management</h2>Gurukul Vidyapeeth Public School</header>
+<main>
+<div class="box">
+<h2>Mark Attendance</h2>
+<form id="attendanceForm">
+<input id="date" type="date" required>
+<select id="className" required>
+<option value="">Select Class</option>
+<option>Nursery</option><option>LKG</option><option>UKG</option>
+<option>Class 1</option><option>Class 2</option><option>Class 3</option>
+<option>Class 4</option><option>Class 5</option><option>Class 6</option>
+<option>Class 7</option><option>Class 8</option><option>Class 9</option>
+<option>Class 10</option>
+</select>
+<select id="student" required>
+  <option value="">Loading Students...</option>
+</select>
+<select id="status" required>
+<option value="">Select Status</option>
+<option>Present</option>
+<option>Absent</option>
+<option>Leave</option>
+</select>
+<button type="submit">Save Attendance</button>
+</form>
+</div>
+<div class="box">
+<h2>Attendance Records</h2>
+<div id="records">No records yet.</div>
+</div>
+<a href="dashboard.html">← Back to Dashboard</a>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(
+  "https://dxdnooksfvlfijzwfaan.supabase.co",
+  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+);
+
+document.body.style.visibility = "hidden";
+
+async function checkAccess() {
+  const { data, error } = await sb.auth.getSession();
+
+  if (error || !data.session) {
+    location.replace("login.html");
+    return;
+  }
+
+  const { data: staff, error: staffError } = await sb
+    .from("Staff")
+    .select("Role, Active")
+    .eq("user_id", data.session.user.id)
+    .eq("Active", true)
+    .maybeSingle();
+
+  if (staffError || !staff ||
+      !["super_admin", "staff"].includes(staff.Role)) {
+    await sb.auth.signOut();
+    location.replace("login.html");
+    return;
+  }
+
+  document.body.style.visibility = "visible";
+  await loadStudents();
+  await showRecords();
+}
+
+async function loadStudents() {
+  const select = document.getElementById("student");
+  select.innerHTML = '<option value="">Select Student</option>';
+
+  const { data, error } = await sb
+    .from("Students")
+    .select("id, Name, Class")
+    .order("Name");
+
+  if (error) {
+    alert("Student Error: " + error.message);
+    return;
+  }
+
+  data.forEach(s => {
+    const option = document.createElement("option");
+    option.value = s.id;
+    option.textContent = s.Name + " (" + (s.Class || "") + ")";
+    option.dataset.name = s.Name;
+    option.dataset.class = s.Class || "";
+    select.appendChild(option);
+  });
+}
+
+document.getElementById("student").addEventListener("change", function() {
+  const selected = this.options[this.selectedIndex];
+  const classSelect = document.getElementById("className");
+
+  if (selected.dataset.class) {
+    classSelect.value = selected.dataset.class;
+  }
+});
+
+async function showRecords() {
+  const records = document.getElementById("records");
+  records.textContent = "Loading records...";
+
+  const { data, error } = await sb
+    .from("Attendance")
+    .select("*")
+    .order("Date", { ascending: false })
+    .order("id", { ascending: false });
+
+  if (error) {
+    records.textContent = "Error: " + error.message;
+    return;
+  }
+
+  records.replaceChildren();
+
+  if (!data.length) {
+    records.textContent = "No records yet.";
+    return;
+  }
+
+  data.forEach(r => {
+    const item = document.createElement("div");
+    item.className = "record";
+    item.textContent =
+      r.StudentName + " — " + r.Class +
+      "\n" + r.Date +
+      "\nStatus: " + r.Status;
+    records.appendChild(item);
+  });
+}
+
+document.getElementById("attendanceForm").onsubmit = async function(e) {
+  e.preventDefault();
+
+  const student = document.getElementById("student");
+  const selected = student.options[student.selectedIndex];
+
+  if (!student.value) {
+    alert("Please select a student.");
+    return;
+  }
+
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const { error } = await sb.from("Attendance").insert({
+      StudentId: Number(student.value),
+      StudentName: selected.dataset.name,
+      Class: document.getElementById("className").value,
+      Date: document.getElementById("date").value,
+      Status: document.getElementById("status").value
+    });
+
+    if (error) throw error;
+
+    alert("Attendance saved successfully!");
+    this.reset();
+    document.getElementById("date").value =
+      new Date().toISOString().slice(0, 10);
+
+    await showRecords();
+
+  } catch (error) {
+    alert("Attendance Error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+document.getElementById("date").value =
+  new Date().toISOString().slice(0, 10);
+
+checkAccess().catch(error => {
+  alert("Error: " + error.message);
+  location.replace("login.html");
+});
+</script>
+
+</body>
+</html>
