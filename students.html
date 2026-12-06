@@ -1,0 +1,113 @@
+DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5fc;font-family:Arial;color:#18304b}
+header{background:#073b78;color:white;padding:20px}
+main{padding:16px;max-width:600px;margin:auto}
+.box{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #dce3ed;margin-bottom:18px}
+h2{color:#073b78}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd6e2;border-radius:7px;font-size:15px}
+button{padding:12px 18px;background:#073b78;color:white;border:0;border-radius:7px;font-size:15px}
+.student{background:#edf4ff;padding:13px;margin-top:10px;border-radius:8px}
+.small{color:#65758b;font-size:13px}
+</style>
+</head>
+<body>
+<header><h2>👨‍🎓 Student Management</h2>Gurukul Vidyapeeth Public School</header>
+<main>
+<div class="box">
+<h2>Add New Student</h2>
+<form id="studentForm">
+<input id="name" placeholder="Student Name" required>
+<input id="father" placeholder="Father's Name" required>
+<select id="className" required>
+<option value="">Select Class</option>
+<option>Nursery</option><option>LKG</option><option>UKG</option>
+<option>Class 1</option><option>Class 2</option><option>Class 3</option>
+<option>Class 4</option><option>Class 5</option><option>Class 6</option>
+<option>Class 7</option><option>Class 8</option><option>Class 9</option>
+<option>Class 10</option>
+</select>
+<input id="dob" type="date" required>
+<input id="mobile" type="tel" placeholder="Mobile Number">
+<textarea id="address" placeholder="Full Address" style="width:100%;padding:12px;border:1px solid #ccd6e2;border-radius:7px"></textarea>
+<button type="submit">Add Student</button>
+</form>
+<p class="small">Demo: Records are stored only in this browser.</p>
+</div>
+
+<div class="box">
+<h2>Student List</h2>
+<input id="search" placeholder="Search student..." oninput="showStudents()">
+<div id="studentList">No students added yet.</div>
+</div>
+<a href="dashboard.html">← Back to Dashboard</a>
+</main>
+
+<script>
+let students=JSON.parse(localStorage.getItem("schoolStudents")||"[]");
+const form=document.getElementById("studentForm");
+form.onsubmit=function(e){
+e.preventDefault();
+students.push({
+name:name.value,
+father:father.value,
+className:className.value,
+dob:dob.value,
+mobile:mobile.value,
+address:address.value
+});
+localStorage.setItem("schoolStudents",JSON.stringify(students));
+form.reset();
+showStudents();
+};
+function showStudents(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=students.filter(s=>(s.name+" "+s.father+" "+s.className).toLowerCase().includes(q));
+document.getElementById("studentList").innerHTML=list.length?
+list.map(s=>`<div class="student"><b>${s.name}</b><br>Father: ${s.father}<br>Class: ${s.className}<br>DOB: ${s.dob}<br>Mobile: ${s.mobile}</div>`).join("")
+:"No students found.";
+}
+showStudents();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(
+  "https://dxdnooksfvlfijzwfaan.supabase.co",
+  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+);
+
+async function checkAccess() {
+  const { data, error } = await sb.auth.getSession();
+
+  if (error || !data.session) {
+    location.replace("login.html");
+    return;
+  }
+
+  const { data: staff, error: staffError } = await sb
+    .from("Staff")
+    .select("Role, Active")
+    .eq("user_id", data.session.user.id)
+    .eq("Active", true)
+    .maybeSingle();
+
+  if (staffError || !staff ||
+      !["super_admin", "staff"].includes(staff.Role)) {
+    await sb.auth.signOut();
+    location.replace("login.html");
+    return;
+  }
+
+  document.body.style.visibility = "visible";
+}
+
+document.body.style.visibility = "hidden";
+checkAccess().catch(() => location.replace("login.html"));
+</script>
+</body>
+</html>
