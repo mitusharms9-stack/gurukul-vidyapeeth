@@ -1,5 +1,5 @@
 DOCTYPE html>
-<html lang="en">
+< lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +22,7 @@ button{padding:12px 18px;background:#073b78;color:white;border:0;border-radius:7
 <main>
 <div class="box">
 <h2>Add New Student</h2>
-< form id="studentForm">
+<form id="studentForm">
 <input id="name" placeholder="Student Name" required>
 <input id="father" placeholder="Father's Name" required>
 <select id="className" required>
@@ -49,39 +49,16 @@ button{padding:12px 18px;background:#073b78;color:white;border:0;border-radius:7
 <a href="dashboard.html">← Back to Dashboard</a>
 </main>
 
-<script>
-let students=JSON.parse(localStorage.getItem("schoolStudents")||"[]");
-const form=document.getElementById("studentForm");
-form.onsubmit=function(e){
-e.preventDefault();
-students.push({
-name:name.value,
-father:father.value,
-className:className.value,
-dob:dob.value,
-mobile:mobile.value,
-address:address.value
-});
-localStorage.setItem("schoolStudents",JSON.stringify(students));
-form.reset();
-showStudents();
-};
-function showStudents(){
-let q=document.getElementById("search").value.toLowerCase();
-let list=students.filter(s=>(s.name+" "+s.father+" "+s.className).toLowerCase().includes(q));
-document.getElementById("studentList").innerHTML=list.length?
-list.map(s=>`<div class="student"><b>${s.name}</b><br>Father: ${s.father}<br>Class: ${s.className}<br>DOB: ${s.dob}<br>Mobile: ${s.mobile}</div>`).join("")
-:"No students found.";
-}
-showStudents();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb = window.supabase.createClient(
   "https://dxdnooksfvlfijzwfaan.supabase.co",
   "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
 );
 
-async function checkAccess() {
+document.body.style.visibility = "hidden";
+
+async function checkStudentAccess() {
   const { data, error } = await sb.auth.getSession();
 
   if (error || !data.session) {
@@ -104,17 +81,9 @@ async function checkAccess() {
   }
 
   document.body.style.visibility = "visible";
+  await showStudents();
 }
 
-document.body.style.visibility = "hidden";
-checkAccess().catch(() => location.replace("login.html"));
-</script>
-</body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const sb = window.supabase.createClient(
-  "https://dxdnooksfvlfijzwfaan.supabase.co",
-  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
-);
 async function showStudents() {
   const list = document.getElementById("studentList");
   list.textContent = "Loading students...";
@@ -125,22 +94,34 @@ async function showStudents() {
     .order("id");
 
   if (error) {
-    list.textContent = "Students could not be loaded.";
+    list.textContent = "Error: " + error.message;
     return;
   }
 
   list.replaceChildren();
 
-  if (!data.length) {
-    list.textContent = "No students added yet.";
+  const q = document.getElementById("search").value.toLowerCase();
+
+  const filtered = data.filter(s =>
+    `${s.Name || ""} ${s.FatherName || ""} ${s.Class || ""}`
+      .toLowerCase().includes(q)
+  );
+
+  if (!filtered.length) {
+    list.textContent = "No students found.";
     return;
   }
 
-  data.forEach((s, i) => {
+  filtered.forEach((s, i) => {
     const item = document.createElement("div");
     item.className = "student";
     item.textContent =
-      `${i + 1}. ${s.Name}\nFather: ${s.FatherName || ""}\nClass: ${s.Class || ""}\nMobile: ${s.Mobile || ""}\nDOB: ${s.DOB || ""}\nAddress: ${s.Address || ""}\nRoll No: ${s.RollNumber || ""}`;
+      `${i + 1}. ${s.Name || ""}
+Father: ${s.FatherName || ""}
+Class: ${s.Class || ""}
+DOB: ${s.DOB || ""}
+Mobile: ${s.Mobile || ""}
+Address: ${s.Address || ""}`;
     list.appendChild(item);
   });
 }
@@ -148,49 +129,38 @@ async function showStudents() {
 document.getElementById("studentForm").onsubmit = async function(e) {
   e.preventDefault();
 
-  const { error } = await sb.from("Students").insert({
-    Name: document.getElementById("name").value.trim(),
-    FatherName: document.getElementById("father").value.trim(),
-    Mobile: document.getElementById("mobile").value.trim(),
-    DOB: document.getElementById("dob").value,
-Address: document.getElementById("address").value.trim(),
-    Class: document.getElementById("className").value.trim(),
-    RollNumber: document.getElementById("roll").value.trim()
-  });
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
 
-  if (error) {
+  try {
+    const { error } = await sb.from("Students").insert({
+      Name: document.getElementById("name").value.trim(),
+      FatherName: document.getElementById("father").value.trim(),
+      Class: document.getElementById("className").value,
+      DOB: document.getElementById("dob").value,
+      Mobile: document.getElementById("mobile").value.trim(),
+      Address: document.getElementById("address").value.trim()
+    });
+
+    if (error) throw error;
+
+    alert("Student added successfully!");
+    this.reset();
+    await showStudents();
+
+  } catch (error) {
     alert("Error: " + error.message);
-    return;
+  } finally {
+    button.disabled = false;
   }
-console.log("Student insert completed");
-  alert("Student added successfully!");
-  this.reset();
-  showStudents();
 };
 
-showStudents();
-async function checkStudentAccess() {
-  const { data, error } = await sb.auth.getSession();
+document.getElementById("search").addEventListener("input", showStudents);
 
-  if (error || !data.session) {
-    location.replace("login.html");
-    return;
-  }
-
-  const { data: staff, error: staffError } = await sb
-    .from("Staff")
-    .select("Role, Active")
-    .eq("user_id", data.session.user.id)
-    .eq("Active", true)
-    .maybeSingle();
-
-  if (staffError || !staff ||
-      !["super_admin", "staff"].includes(staff.Role)) {
-    await sb.auth.signOut();
-    location.replace("login.html");
-  }
-}
-
-checkStudentAccess();
+checkStudentAccess().catch(error => {
+  alert("Error: " + error.message);
+  location.replace("login.html");
+});
 </script>
+</body>
 </html>
