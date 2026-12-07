@@ -122,6 +122,39 @@ async function showStudentProfile(s){
 
   results.appendChild(info);
 
+  const feeHeading=document.createElement("h3");
+  feeHeading.textContent="💰 Fees Details";
+  results.appendChild(feeHeading);
+
+  const {data:fees,error:feeError}=await sb
+    .from("Fees")
+    .select("*")
+    .eq("Students id",s.id)
+    .order("id",{ascending:false});
+
+  const feeBox=document.createElement("div");
+  feeBox.className="record";
+
+  if(feeError){
+    feeBox.textContent="Fees Error: "+feeError.message;
+  }else if(!fees || fees.length===0){
+    feeBox.textContent="No Fees Record Found";
+  }else{
+    feeBox.textContent=fees.map(f=>
+      "Month: "+(f.Month||"")+
+      "\nPrevious Balance: ₹"+(f.Previous_Balance||0)+
+      "\nMonthly Fee: ₹"+(f["Monthly _fee"]||0)+
+      "\nAnnual Charge: ₹"+(f["Anul _charge"]||0)+
+      "\nOther Charges: ₹"+(f["Other _charges"]||0)+
+      "\nLate Fine: ₹"+(f["Late fees_fine"]||0)+
+      "\nAbsence Fine: ₹"+(f["Absancs _fine"]||0)+
+      "\nAmount Paid: ₹"+(f["Amount _paid"]||0)+
+      "\nPending Balance: ₹"+(f["Panding _balence"]||0)
+    ).join("\n\n------------------\n\n");
+  }
+
+  results.appendChild(feeBox);
+
   const back=document.createElement("button");
   back.textContent="Back to Search";
   back.onclick=searchStudents;
