@@ -159,10 +159,20 @@ async function showRecords() {
   deleteBtn.onclick = async () => {
     if (!confirm("Kya aap ye fee record delete karna chahte hain?")) return;
 
-    const { error } = await sb
-      .from("Fees")
-      .delete()
-      .eq("id", f.id);
+    const { data: deletedRows, error } = await sb
+  .from("Fees")
+  .delete()
+  .eq("id", f.id)
+  .select("id");
+
+if (error) {
+  alert("Delete failed: " + error.message);
+} else if (!deletedRows || deletedRows.length === 0) {
+  alert("Record delete nahi hua. Supabase permission check karein.");
+} else {
+  alert("Fee record deleted!");
+  await showRecords();
+}
 
     if (error) {
       alert("Delete failed: " + error.message);
