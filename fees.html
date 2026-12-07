@@ -59,7 +59,7 @@ const sb = window.supabase.createClient(
 );
 
 document.body.style.visibility = "hidden";
-
+let isSuperAdmin = false;
 async function checkAccess() {
   const { data, error } = await sb.auth.getSession();
 
@@ -81,7 +81,7 @@ async function checkAccess() {
     location.replace("login.html");
     return;
   }
-
+isSuperAdmin = staff.Role === "super_admin";
   document.body.style.visibility = "visible";
   await loadStudents();
 await showRecords();
@@ -151,7 +151,29 @@ async function showRecords() {
       "\nPaid: ₹" + (f["Amount _paid"] || 0) +
       "\nPending: ₹" + (f["Panding _balence"] || 0);
 
-    records.appendChild(item);
+    records.appendChild(item);if (isSuperAdmin) {
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "Delete Fee";
+  deleteBtn.style.background = "#c62828";
+
+  deleteBtn.onclick = async () => {
+    if (!confirm("Kya aap ye fee record delete karna chahte hain?")) return;
+
+    const { error } = await sb
+      .from("Fees")
+      .delete()
+      .eq("id", f.id);
+
+    if (error) {
+      alert("Delete failed: " + error.message);
+    } else {
+      alert("Fee record deleted!");
+      await showRecords();
+    }
+  };
+
+  records.appendChild(deleteBtn);
+    }
   });
 }
 document.getElementById("feeForm").onsubmit = async function(e) {
