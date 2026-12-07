@@ -155,6 +155,34 @@ async function showStudentProfile(s){
 
   results.appendChild(feeBox);
 
+  const attendanceHeading=document.createElement("h3");
+  attendanceHeading.textContent="📋 Attendance Details";
+  results.appendChild(attendanceHeading);
+
+  const {data:attendance,error:attendanceError}=await sb
+    .from("Attendance")
+    .select("*")
+    .eq("StudentId",s.id)
+    .order("Date",{ascending:false});
+
+  const attendanceBox=document.createElement("div");
+  attendanceBox.className="record";
+
+  if(attendanceError){
+    attendanceBox.textContent="Attendance Error: "+attendanceError.message;
+  }else if(!attendance || attendance.length===0){
+    attendanceBox.textContent="No Attendance Record Found";
+  }else{
+    attendanceBox.textContent=attendance.map(a=>
+      "Date: "+(a.Date||"")+
+      "\nStudent: "+(a.StudentName||"")+
+      "\nClass: "+(a.Class||"")+
+      "\nStatus: "+(a.Status||"")
+    ).join("\n\n------------------\n\n");
+  }
+
+  results.appendChild(attendanceBox);
+
   const back=document.createElement("button");
   back.textContent="Back to Search";
   back.onclick=searchStudents;
