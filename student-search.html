@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Search - Gurukul Vidyapeeth</title>
+<style>
+body{font-family:Arial;background:#f2f5f9;margin:0;padding:20px}
+.container{max-width:700px;margin:auto;background:white;padding:20px;border-radius:12px}
+h2{text-align:center;color:#174477}
+input{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px;font-size:16px}
+.record{background:#eef4ff;padding:14px;margin:12px 0;border-radius:8px;white-space:pre-line}
+button{padding:12px;background:#174477;color:white;border:0;border-radius:7px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🔍 Student Search</h2>
+<input id="searchName" placeholder="Student Name लिखें">
+<input id="searchClass" placeholder="Class लिखें">
+<button onclick="searchStudents()">Search</button>
+<div id="results"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(
+"https://dxdnooksfvlfijzwfaan.supabase.co",
+"sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+);
+
+async function searchStudents(){
+const results=document.getElementById("results");
+results.textContent="Searching...";
+
+const {data:sessionData}=await sb.auth.getSession();
+if(!sessionData.session){
+location.replace("login.html");
+return;
+}
+
+const {data:staff}=await sb.from("Staff")
+.select("Role,Active")
+.eq("user_id",sessionData.session.user.id)
+.eq("Active",true)
+.maybeSingle();
+
+if(!staff || !["super_admin","staff"].includes(staff.Role)){
+results.textContent="Access denied";
+return;
+}
+
+let query=sb.from("Students").select("*").order("id");
+
+const name=document.getElementById("searchName").value.trim();
+const cls=document.getElementById("searchClass").value.trim();
+
+if(name) query=query.ilike("Name","%"+name+"%");
+if(cls) query=query.ilike("Class","%"+cls+"%");
+
+const {data,error}=await query;
+
+if(error){
+results.textContent="Error: "+error.message;
+return;
+}
+
+results.replaceChildren();
+
+if(!data || data.length===0){
+results.textContent="No student found";
+return;
+}
+
+for(const s of data){
+const box=document.createElement("div");
+box.className="record";
+box.textContent=
+"Name: "+(s.Name||"")+
+"\nFather: "+(s.FatherName||"")+
+"\nClass: "+(s.Class||"")+
+"\nRoll Number: "+(s.RollNumber||"")+
+"\nDOB: "+(s.DOB||"")+
+"\nMobile: "+(s.Mobile||"")+
+"\nAddress: "+(s.Address||"");
+
+results.appendChild(box);
+}
+}
+</script>
+</body>
+</html>
