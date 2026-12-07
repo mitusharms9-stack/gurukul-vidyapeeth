@@ -24,16 +24,331 @@ h2{color:#073b78}
 .card{background:white;padding:20px 10px;border-radius:12px;box-shadow:0 3px 12px #dce3ed}
 .card b{color:#073b78}
 footer{background:#073b78;color:white;text-align:center;padding:22px;line-height:1.8}
+  
+.school-header {
+  background: linear-gradient(135deg, #073763, #1675a9);
+  color: white;
+  padding: 25px 15px;
+  text-align: center;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.school-logo {
+  font-size: 65px;
+  background: white;
+  border-radius: 50%;
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.school-info h1 {
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+.school-info p {
+  margin: 6px;
+}
+
+.school-info h3 {
+  color: #ffdf75;
+  margin: 10px 0;
+}
+
+.header-contact {
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+@media(max-width:600px) {
+  .school-info h1 {
+    font-size: 21px;
+  }
+}
+
+.main-nav {
+  background: #082f55;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 12px;
+}
+
+.main-nav a {
+  color: white;
+  text-decoration: none;
+  padding: 12px 15px;
+  font-weight: bold;
+  border-radius: 5px;
+}
+
+.main-nav a:hover {
+  background: #f2b632;
+  color: #082f55;
+}
+
+.hero {
+  min-height: 320px;
+  background: linear-gradient(90deg, rgba(3,25,48,0.85), rgba(3,25,48,0.25)),
+              url("https://images.unsplash.com/photo-1509062522246-3755977927d7");
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  padding: 35px;
+  color: white;
+}
+
+.hero-content {
+  max-width: 650px;
+}
+
+.hero-content h2 {
+  font-size: 36px;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.hero-content p {
+  font-size: 19px;
+  margin-bottom: 25px;
+}
+
+.hero-btn {
+  display: inline-block;
+  background: #f2b632;
+  color: #082f55;
+  padding: 13px 22px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+@media(max-width:600px) {
+  .hero {
+    min-height: 280px;
+    padding: 22px;
+  }
+
+  .hero-content h2 {
+    font-size: 27px;
+  }
+}
+
+.facilities-section {
+  padding: 55px 20px;
+  text-align: center;
+  background: #f4f8fc;
+}
+
+.facilities-section h2 {
+  color: #082f55;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.section-subtitle {
+  color: #666;
+  margin-bottom: 30px;
+}
+
+.facilities-section .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.facilities-section .card {
+  background: white;
+  padding: 28px 18px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  border-bottom: 4px solid #1675a9;
+}
+
+.facility-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.facilities-section .card h3 {
+  color: #082f55;
+  margin: 8px 0;
+}
+
+.facilities-section .card p {
+  color: #666;
+  line-height: 1.5;
+}
+
+.admission-section {
+  padding: 60px 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #073763, #1675a9);
+  color: white;
+}
+
+.admission-content {
+  max-width: 750px;
+  margin: auto;
+}
+
+.admission-tag {
+  display: inline-block;
+  background: #ffdf75;
+  color: #082f55;
+  padding: 8px 16px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.admission-section h2 {
+  font-size: 32px;
+  margin: 20px 0;
+}
+
+.admission-section p {
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.admission-btn {
+  display: inline-block;
+  margin-top: 18px;
+  background: #ffdf75;
+  color: #082f55;
+  padding: 14px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+@media(max-width:600px) {
+  .admission-section h2 {
+    font-size: 25px;
+  }
+}
+
+.latest-notices {
+  padding: 45px 20px;
+  text-align: center;
+  background: #fff8e8;
+}
+
+.latest-notices h2 {
+  color: #082f55;
+  font-size: 28px;
+}
+
+.latest-notices p {
+  color: #666;
+  margin: 12px 0 22px;
+}
+
+.notice-btn {
+  display: inline-block;
+  background: #1675a9;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+#contact {
+  padding: 50px 20px;
+  text-align: center;
+  background: #082f55;
+  color: white;
+}
+
+#contact h2 {
+  font-size: 30px;
+  margin-bottom: 20px;
+}
+
+#contact p {
+  font-size: 17px;
+  margin: 12px 0;
+}
+
+.school-footer {
+  background: #041d35;
+  color: white;
+  text-align: center;
+  padding: 35px 15px 20px;
+}
+
+.school-footer h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.school-footer p {
+  color: #d5e2ef;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 22px 0;
+}
+
+.footer-links a {
+  color: #ffdf75;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.school-footer .copyright {
+  border-top: 1px solid #35516b;
+  padding-top: 18px;
+  font-size: 13px;
+  margin-top: 20px;
+}
+
 </style>
 </head>
 <body>
 
-<header>
-<div class="logo">📚</div>
-<h1>GURUKUL VIDYAPEETH PUBLIC SCHOOL</h1>
-<p>VPO Baddi, Solan, Himachal Pradesh</p>
-<p>Learning Today, Leading Tomorrow</p>
+
+<header class="school-header">
+  <div class="header-content">
+    <div class="school-logo">🎓</div>
+    <div class="school-info">
+      <h1>GURUKUL VIDYAPEETH PUBLIC SCHOOL</h1>
+      <p>VPO Baddi, Solan, Himachal Pradesh</p>
+      <h3>Learning Today, Leading Tomorrow</h3>
+    </div>
+  </div>
+  <div class="header-contact">
+    <span>📞 7018658163</span>
+    <span>📍 VPO Baddi, Solan</span>
+  </div>
 </header>
+
 <nav>
 <a href="index.html">Home</a>
 <a href="about.html">About Us</a>
@@ -44,6 +359,14 @@ footer{background:#073b78;color:white;text-align:center;padding:22px;line-height
 <a href="#contact">Contact</a>
 <a href="login.html">Admin Login</a>
 </nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <h2>Welcome to Gurukul Vidyapeeth Public School</h2>
+    <p>Building Knowledge, Character and Confidence</p>
+    <a href="#admission" class="hero-btn">Enquire for Admission</a>
+  </div>
+</section>
 
 <div class="hero" id="home">
 <h2>Welcome to Gurukul Vidyapeeth</h2>
@@ -73,11 +396,34 @@ footer{background:#073b78;color:white;text-align:center;padding:22px;line-height
 <a class="btn" href="tel:7018658163">Call for Admission</a>
 </section>
 
+<section id="latest-notices" class="latest-notices">
+  <h2>📢 Latest School Notices</h2>
+  <p>Stay updated with the latest school announcements.</p>
+  <a href="notices.html" class="notice-btn">View All Notices</a>
+</section>
+
 <section id="contact">
 <h2>Contact Us</h2>
 <p>📍 VPO Baddi, Solan, Himachal Pradesh</p>
 <p>📞 7018658163</p>
 </section>
+
+<footer class="school-footer">
+  <h3>GURUKUL VIDYAPEETH PUBLIC SCHOOL</h3>
+  <p>Learning Today, Leading Tomorrow</p>
+
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="notices.html">Notices</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="login.html">Admin Login</a>
+  </div>
+
+  <p class="copyright">
+    © 2026 Gurukul Vidyapeeth Public School. All Rights Reserved.
+  </p>
+</footer>
 
 <footer>
 <b>Gurukul Vidyapeeth Public School</b><br>
