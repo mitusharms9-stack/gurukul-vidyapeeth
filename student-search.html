@@ -73,21 +73,61 @@ results.textContent="No student found";
 return;
 }
 
-for(const s of data){
-const box=document.createElement("div");
-box.className="record";
-box.textContent=
-"Name: "+(s.Name||"")+
-"\nFather: "+(s.FatherName||"")+
-"\nClass: "+(s.Class||"")+
-"\nRoll Number: "+(s.RollNumber||"")+
-"\nDOB: "+(s.DOB||"")+
-"\nMobile: "+(s.Mobile||"")+
-"\nAddress: "+(s.Address||"");
 
-results.appendChild(box);
+for(const s of data){
+  const box=document.createElement("div");
+  box.className="record";
+
+  const nameBtn=document.createElement("button");
+  nameBtn.textContent=s.Name || "Student";
+  nameBtn.style.background="#174477";
+  nameBtn.style.marginBottom="10px";
+
+  nameBtn.onclick=()=>showStudentProfile(s);
+
+  box.appendChild(nameBtn);
+
+  const details=document.createElement("p");
+  details.textContent=
+    "Father: "+(s.FatherName||"")+
+    "\nClass: "+(s.Class||"")+
+    "\nRoll Number: "+(s.RollNumber||"")+
+    "\nDOB: "+(s.DOB||"")+
+    "\nMobile: "+(s.Mobile||"")+
+    "\nAddress: "+(s.Address||"");
+
+  box.appendChild(details);
+  results.appendChild(box);
 }
 }
+
+async function showStudentProfile(s){
+  const results=document.getElementById("results");
+  results.replaceChildren();
+
+  const heading=document.createElement("h3");
+  heading.textContent="Student Full Profile";
+  results.appendChild(heading);
+
+  const info=document.createElement("div");
+  info.className="record";
+  info.textContent=
+    "Name: "+(s.Name||"")+
+    "\nFather: "+(s.FatherName||"")+
+    "\nClass: "+(s.Class||"")+
+    "\nRoll Number: "+(s.RollNumber||"")+
+    "\nDOB: "+(s.DOB||"")+
+    "\nMobile: "+(s.Mobile||"")+
+    "\nAddress: "+(s.Address||"");
+
+  results.appendChild(info);
+
+  const back=document.createElement("button");
+  back.textContent="Back to Search";
+  back.onclick=searchStudents;
+  results.appendChild(back);
+}
+
 </script>
 </body>
 </html>
