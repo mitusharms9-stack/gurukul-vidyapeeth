@@ -136,9 +136,13 @@ async function showRecords() {
     item.className = "receipt";
     item.textContent =
       "Student ID: " + f["Students id"] +
+      
       "\nMonth: " + (f.Month || "") +
+      "\nPrevious Balance: ₹" + (f["Previous_Balance"] || 0) +
       "\nTotal: ₹" + (
+        Number(f["Previous_Balance"] || 0) +
         Number(f["Monthly _fee"] || 0) +
+        
         Number(f["Anul _charge"] || 0) +
         Number(f["Late fees_fine"] || 0) +
         Number(f["Absancs _fine"] || 0) +
@@ -167,8 +171,22 @@ document.getElementById("feeForm").onsubmit = async function(e) {
   const absence = Number(document.getElementById("absence").value) || 0;
   const other = Number(document.getElementById("other").value) || 0;
   const paid = Number(document.getElementById("paid").value) || 0;
+const { data: previousFees, error: previousError } = await sb
+  .from("Fees")
+  .select('"Panding _balence"')
+  .eq("Students id", Number(student.value))
+  .order("id", { ascending: false })
+  .limit(1);
 
-  const total = monthly + annual + late + absence + other;
+if (previousError) {
+  alert("Previous balance error: " + previousError.message);
+  return;
+}
+
+const previousBalance = Number(
+  previousFees?.[0]?.["Panding _balence"] || 0
+);
+  const total = previousBalance + monthly + annual + late + absence + other;
   const pending = total - paid;
 
   const button = this.querySelector('button[type="submit"]');
@@ -183,6 +201,7 @@ document.getElementById("feeForm").onsubmit = async function(e) {
       "Late fees_fine": late,
       "Absancs _fine": absence,
       "Other _charges": other,
+      "Previous_Balance": previousBalance,
       "Amount _paid": paid,
       "Panding _balence": pending
     });
