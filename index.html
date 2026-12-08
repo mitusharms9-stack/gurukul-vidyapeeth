@@ -101,17 +101,7 @@ footer{background:#073b78;color:white;text-align:center;padding:22px;line-height
   color: #082f55;
 }
 
-.hero {
-  min-height: 320px;
-  background: linear-gradient(90deg, rgba(3,25,48,0.85), rgba(3,25,48,0.25)),
-              url("https://images.unsplash.com/photo-1509062522246-3755977927d7");
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  padding: 35px;
-  color: white;
-}
+
 
 .hero-content {
   max-width: 650px;
@@ -329,6 +319,69 @@ footer{background:#073b78;color:white;text-align:center;padding:22px;line-height
   margin-top: 20px;
 }
 
+.home-gallery {
+  padding: 45px 15px;
+  text-align: center;
+  background: #f4f8fc;
+  overflow: hidden;
+}
+
+.home-gallery h2 {
+  color: #082f55;
+  font-size: 28px;
+}
+
+.home-gallery p {
+  color: #666;
+}
+
+.gallery-slider {
+  width: 100%;
+  overflow: hidden;
+  margin: 25px auto;
+}
+
+.gallery-track {
+  display: flex;
+  gap: 15px;
+  width: max-content;
+}
+
+.gallery-track img {
+  width: 280px;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.home-gallery-btn {
+  display: inline-block;
+  background: #1675a9;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.gallery-track {
+  animation: schoolPhotoRun 30s linear infinite;
+}
+
+.gallery-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes schoolPhotoRun {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -361,6 +414,9 @@ footer{background:#073b78;color:white;text-align:center;padding:22px;line-height
 </nav>
 
 <section class="hero">
+  
+
+
   <div class="hero-content">
     <h2>Welcome to Gurukul Vidyapeeth Public School</h2>
     <p>Building Knowledge, Character and Confidence</p>
@@ -430,6 +486,68 @@ footer{background:#073b78;color:white;text-align:center;padding:22px;line-height
 VPO Baddi, Solan, Himachal Pradesh<br>
 © 2026 All Rights Reserved
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+<script>
+const homeSupabase = window.supabase.createClient(
+  "https://dxdnooksfvlfijzwfaan.supabase.co",
+  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+);
+
+async function loadHeroPhotos() {
+  const hero = document.querySelector(".hero");
+
+  try {
+    const { data, error } = await homeSupabase
+      .storage
+      .from("school-gallery")
+      .list("", {
+        limit: 100,
+        sortBy: { column: "created_at", order: "desc" }
+      });
+
+    if (error) throw error;
+
+    const photos = (data || []).filter(file =>
+      /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name)
+    );
+
+    if (!photos.length) return;
+
+    const photoUrls = photos.map(file =>
+      homeSupabase.storage
+        .from("school-gallery")
+        .getPublicUrl(file.name).data.publicUrl
+    );
+
+    let currentPhoto = 0;
+
+    function showPhoto() {
+      hero.style.backgroundImage =
+  
+  'linear-gradient(rgba(3,25,48,0.25), rgba(3,25,48,0.25)), url("' +
+        
+  photoUrls[currentPhoto] + '")';
+      currentPhoto = (currentPhoto + 1) % photoUrls.length;
+      hero.style.backgroundSize = "contain";
+    }
+
+    showPhoto();
+
+    if (photoUrls.length > 1) {
+      setInterval(showPhoto, 4000);
+    }
+
+  } catch (error) {
+    console.error("Gallery loading error:", error);
+  }
+}
+
+loadHeroPhotos();
+</script>
+
 
 </body>
 </html>
