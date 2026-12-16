@@ -4,260 +4,606 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School Fees Management</title>
+<title>Fee Management | Gurukul Vidyapeeth</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f0f5fc;font-family:Arial;color:#18304b}
-header{background:#073b78;color:white;padding:20px}
-main{padding:16px;max-width:600px;margin:auto}
-.box{background:white;padding:18px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #dce3ed}
-h2{color:#073b78}
-input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd6e2;border-radius:7px;font-size:15px}
-button{padding:12px;background:#073b78;color:white;border:0;border-radius:7px;font-size:15px}
-.receipt{background:#edf4ff;padding:14px;margin-top:12px;border-radius:8px}
+body{
+ margin:0;
+ background:#f1f5fb;
+ font-family:Arial,sans-serif;
+ color:#18304b;
+}
+header{
+ background:linear-gradient(120deg,#073b78,#1266b5);
+ color:white;
+ padding:22px 18px;
+}
+header h2{margin:0 0 6px}
+header p{margin:0;font-size:14px;opacity:.9}
+main{max-width:1100px;margin:auto;padding:18px}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-bottom:18px;
+}
+.stat{
+ background:white;
+ padding:17px;
+ border-radius:12px;
+ box-shadow:0 3px 12px #dce3ed;
+}
+.stat small{color:#66788d}
+.stat h2{margin:9px 0 0;color:#073b78;font-size:22px}
+.box{
+ background:white;
+ padding:20px;
+ border-radius:13px;
+ margin-bottom:18px;
+ box-shadow:0 3px 12px #dce3ed;
+}
+h3{color:#073b78;margin-top:0}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+input,select{
+ width:100%;
+ padding:12px;
+ margin:6px 0;
+ border:1px solid #ccd6e2;
+ border-radius:7px;
+ font-size:15px;
+ background:white;
+}
+input:focus,select:focus{
+ outline:2px solid #b8d7fa;
+ border-color:#1266b5;
+}
+button{
+ padding:11px 15px;
+ background:#073b78;
+ color:white;
+ border:0;
+ border-radius:7px;
+ font-size:14px;
+ cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.delete{background:#c62828}
+.print{background:#16804a}
+.search{margin-bottom:12px}
+.receipt{
+ border:1px solid #dce5f0;
+ background:#f8fbff;
+ padding:15px;
+ border-radius:10px;
+ margin:12px 0;
+}
+.receipt h4{margin:0 0 10px;color:#073b78}
+.receipt p{margin:6px 0;font-size:14px}
+.receipt-actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:12px;
+}
+.amount{
+ font-weight:bold;
+ color:#073b78;
+}
+.pending{color:#c62828;font-weight:bold}
+.back{
+ display:inline-block;
+ color:#073b78;
+ text-decoration:none;
+ font-weight:bold;
+ margin:5px 0 20px;
+}
+.note{font-size:12px;color:#718096}
+@media(max-width:600px){
+ .stats{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+ main{padding:12px}
+ .box{padding:15px}
+}
+@media print{
+ header,.stats,.entry-box,.search,.back,.receipt-actions{display:none!important}
+ body{background:white}
+ main{padding:0}
+ .box{box-shadow:none;border:0}
+ .receipt{break-inside:avoid}
+}
 </style>
 </head>
+
 <body>
-<header><h2>💰 Fees Management</h2>Gurukul Vidyapeeth Public School</header>
-<>
-<div class="box">
-<h2>Fee Entry</h2>
-<form id="feeForm">
-<select id="student" required>
-  <option value="">Loading Students...</option>
-</select>
-<select id="className" required>
-<option value="">Select Class</option>
-<option>Nursery</option><option>LKG</option><option>UKG</option>
-<option>Class 1</option><option>Class 2</option><option>Class 3</option>
-<option>Class 4</option><option>Class 5</option><option>Class 6</option>
-<option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
-</select>
-<input id="month" placeholder="Month (e.g. November 2026)">
-<input id="monthly" type="number" min="0" placeholder="Monthly Fee">
-<input id="annual" type="number" min="0" placeholder="Annual Charge">
-<input id="late" type="number" min="0" placeholder="Late Submission Fine">
-<input id="absence" type="number" min="0" placeholder="Fine Without Leave">
-<input id="other" type="number" min="0" placeholder="Other Charges">
-<input id="paid" type="number" min="0" placeholder="Amount Paid" required>
-<button type="submit">Save Fee Entry</button>
-</form>
+
+<header>
+ <h2>💰 Fees Management</h2>
+ <p>Gurukul Vidyapeeth Public School</p>
+ <p>VPO Baddi, Solan, Himachal Pradesh</p>
+</header>
+
+<main>
+
+<div class="stats">
+ <div class="stat">
+  <small>Total Fee Entries</small>
+  <h2 id="totalEntries">0</h2>
+ </div>
+ <div class="stat">
+  <small>Total Collected</small>
+  <h2 id="totalCollected">₹0</h2>
+ </div>
+ <div class="stat">
+  <small>Current Pending Balance*</small>
+  <h2 id="totalPending">₹0</h2>
+ </div>
 </div>
-<div class="box">
-<h2>Fee Records</h2>
-<div id="records">No fee records yet.</div>
+
+<div class="box entry-box">
+ <h3>➕ New Fee Entry</h3>
+
+ <form id="feeForm">
+
+  <label>Student Name</label>
+  <select id="student" required>
+   <option value="">Loading Students...</option>
+  </select>
+
+  <label>Student Class</label>
+  <input id="className" placeholder="Automatically filled" readonly>
+
+  <div class="grid">
+   <div>
+    <label>Fee Month</label>
+    <input id="month" placeholder="e.g. November 2026" required>
+   </div>
+   <div>
+    <label>Monthly Fee (₹)</label>
+    <input id="monthly" type="number" min="0" step="0.01" value="0">
+   </div>
+   <div>
+    <label>Annual Charge (₹)</label>
+    <input id="annual" type="number" min="0" step="0.01" value="0">
+   </div>
+   <div>
+    <label>Late Submission Fine (₹)</label>
+    <input id="late" type="number" min="0" step="0.01" value="0">
+   </div>
+   <div>
+    <label>Fine Without Leave (₹)</label>
+    <input id="absence" type="number" min="0" step="0.01" value="0">
+   </div>
+   <div>
+    <label>Other Charges (₹)</label>
+    <input id="other" type="number" min="0" step="0.01" value="0">
+   </div>
+  </div>
+
+  <label>Amount Paid (₹)</label>
+  <input id="paid" type="number" min="0" step="0.01" required value="0">
+
+  <div class="receipt">
+   <p>Previous Balance: <span class="amount" id="previousDisplay">₹0</span></p>
+   <p>Current Total: <span class="amount" id="totalDisplay">₹0</span></p>
+   <p>Remaining Balance: <span class="pending" id="pendingDisplay">₹0</span></p>
+  </div>
+
+  <button id="saveBtn" type="submit">Save Fee Entry</button>
+ </form>
 </div>
-<a href="dashboard.html">← Back to Dashboard</a>
+
+<div class="box">
+ <h3>📋 Fee Records</h3>
+ <input class="search" id="search" placeholder="Search student name, ID or month...">
+ <div id="records">Loading records...</div>
+ <p class="note">*Current pending balance is calculated using the latest fee record for each student.</p>
+</div>
+
+<a class="back" href="dashboard.html">← Back to Dashboard</a>
 
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const sb = window.supabase.createClient(
-  "https://dxdnooksfvlfijzwfaan.supabase.co",
-  "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
+ "https://dxdnooksfvlfijzwfaan.supabase.co",
+ "sb_publishable_JkS5YY_MTVrV4mnMP0GLcQ_MRmrHaOW"
 );
 
 document.body.style.visibility = "hidden";
+
 let isSuperAdmin = false;
-async function checkAccess() {
-  const { data, error } = await sb.auth.getSession();
+let studentsMap = {};
+let allRecords = [];
 
-  if (error || !data.session) {
-    location.replace("login.html");
-    return;
-  }
+const $ = id => document.getElementById(id);
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN", {
+ maximumFractionDigits:2
+});
 
-  const { data: staff, error: staffError } = await sb
-    .from("Staff")
-    .select("Role, Active")
-    .eq("user_id", data.session.user.id)
-    .eq("Active", true)
-    .maybeSingle();
+async function checkAccess(){
+ const {data,error} = await sb.auth.getSession();
 
-  if (staffError || !staff ||
-      !["super_admin", "staff"].includes(staff.Role)) {
-    await sb.auth.signOut();
-    location.replace("login.html");
-    return;
-  }
-isSuperAdmin = staff.Role === "super_admin";
-  document.body.style.visibility = "visible";
-  await loadStudents();
-await showRecords();
-}
-async function loadStudents() {
-  const select = document.getElementById("student");
-  select.innerHTML = '<option value="">Select Student</option>';
-
-  const { data, error } = await sb
-    .from("Students")
-    .select("id, Name, Class")
-    .order("Name");
-
-  if (error) {
-    select.innerHTML = '<option value="">Error loading students</option>';
-    alert(error.message);
-    return;
-  }
-
-  data.forEach(s => {
-    const option = document.createElement("option");
-    option.value = s.id;
-    option.textContent = s.Name + " (" + (s.Class || "") + ")";
-    option.dataset.class = s.Class || "";
-    select.appendChild(option);
-  });
-}
-
-async function showRecords() {
-  const records = document.getElementById("records");
-  records.textContent = "Loading records...";
-
-  const { data, error } = await sb
-    .from("Fees")
-    .select("*")
-    .order("id", { ascending: false });
-
-  if (error) {
-    records.textContent = "Error: " + error.message;
-    return;
-  }
-
-  if (!data.length) {
-    records.textContent = "No fee records yet.";
-    return;
-  }
-
-  records.replaceChildren();
-
-  data.forEach(f => {
-    const item = document.createElement("div");
-    item.className = "receipt";
-    item.textContent =
-      "Student ID: " + f["Students id"] +
-      
-      "\nMonth: " + (f.Month || "") +
-      "\nPrevious Balance: ₹" + (f["Previous_Balance"] || 0) +
-      "\nTotal: ₹" + (
-        Number(f["Previous_Balance"] || 0) +
-        Number(f["Monthly _fee"] || 0) +
-        
-        Number(f["Anul _charge"] || 0) +
-        Number(f["Late fees_fine"] || 0) +
-        Number(f["Absancs _fine"] || 0) +
-        Number(f["Other _charges"] || 0)
-      ) +
-      "\nPaid: ₹" + (f["Amount _paid"] || 0) +
-      "\nPending: ₹" + (f["Panding _balence"] || 0);
-
-    records.appendChild(item);if (isSuperAdmin) {
-  const deleteBtn = document.createElement("button");
-  deleteBtn.textContent = "Delete Fee";
-  deleteBtn.style.background = "#c62828";
-
-  deleteBtn.onclick = async () => {
-    if (!confirm("Kya aap ye fee record delete karna chahte hain?")) return;
-
-    const { data: deletedRows, error } = await sb
-  .from("Fees")
-  .delete()
-  .eq("id", f.id)
-  .select("id");
-
-if (error) {
-  alert("Delete failed: " + error.message);
-} else if (!deletedRows || deletedRows.length === 0) {
-  alert("Record delete nahi hua. Supabase permission check karein.");
-} else {
-  alert("Fee record deleted!");
-  await showRecords();
-}
-
-    if (error) {
-      alert("Delete failed: " + error.message);
-    } else {
-      alert("Fee record deleted!");
-      await showRecords();
-    }
-  };
-
-  records.appendChild(deleteBtn);
-    }
-  });
-}
-document.getElementById("feeForm").onsubmit = async function(e) {
-  e.preventDefault();
-
-  const student = document.getElementById("student");
-  const selected = student.options[student.selectedIndex];
-
-  if (!student.value) {
-    alert("Please select a student.");
-    return;
-  }
-
-  const monthly = Number(document.getElementById("monthly").value) || 0;
-  const annual = Number(document.getElementById("annual").value) || 0;
-  const late = Number(document.getElementById("late").value) || 0;
-  const absence = Number(document.getElementById("absence").value) || 0;
-  const other = Number(document.getElementById("other").value) || 0;
-  const paid = Number(document.getElementById("paid").value) || 0;
-const { data: previousFees, error: previousError } = await sb
-  .from("Fees")
-  .select('"Panding _balence"')
-  .eq("Students id", Number(student.value))
-  .order("id", { ascending: false })
-  .limit(1);
-
-if (previousError) {
-  alert("Previous balance error: " + previousError.message);
-  return;
-}
-
-const previousBalance = Number(
-  previousFees?.[0]?.["Panding _balence"] || 0
-);
-  const total = previousBalance + monthly + annual + late + absence + other;
-  const pending = total - paid;
-
-  const button = this.querySelector('button[type="submit"]');
-  button.disabled = true;
-
-  try {
-    const { error } = await sb.from("Fees").insert({
-      "Students id": Number(student.value),
-      "Month": document.getElementById("month").value,
-      "Monthly _fee": monthly,
-      "Anul _charge": annual,
-      "Late fees_fine": late,
-      "Absancs _fine": absence,
-      "Other _charges": other,
-      "Previous_Balance": previousBalance,
-      "Amount _paid": paid,
-      "Panding _balence": pending
-    });
-
-    if (error) throw error;
-
-    alert("Fee entry saved successfully!");
-    this.reset();
-    await showRecords();
-
-  } catch (error) {
-    alert("Fee Error: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
-};
-
-checkAccess().catch(error => {
-  alert("Error: " + error.message);
+ if(error || !data.session){
   location.replace("login.html");
+  return;
+ }
+
+ const {data:staff,error:staffError} = await sb
+  .from("Staff")
+  .select("Role, Active")
+  .eq("user_id",data.session.user.id)
+  .eq("Active",true)
+  .maybeSingle();
+
+ if(staffError || !staff ||
+    !["super_admin","staff"].includes(staff.Role)){
+  await sb.auth.signOut();
+  location.replace("login.html");
+  return;
+ }
+
+ isSuperAdmin = staff.Role === "super_admin";
+ document.body.style.visibility = "visible";
+
+ await loadStudents();
+ await showRecords();
+}
+
+async function loadStudents(){
+ const select = $("student");
+ select.innerHTML = '<option value="">Select Student</option>';
+
+ const {data,error} = await sb
+  .from("Students")
+  .select("id, Name, Class")
+  .order("Name");
+
+ if(error){
+  select.innerHTML = '<option value="">Error loading students</option>';
+  alert("Student loading error: " + error.message);
+  return;
+ }
+
+ studentsMap = {};
+
+ (data || []).forEach(s=>{
+  studentsMap[String(s.id)] = s;
+
+  const option = document.createElement("option");
+  option.value = s.id;
+  option.textContent = s.Name + " (" + (s.Class || "") + ")";
+  select.appendChild(option);
+ });
+}
+
+$("student").addEventListener("change",async function(){
+ const student = studentsMap[this.value];
+ $("className").value = student ? (student.Class || "") : "";
+ await updateCalculation();
+});
+
+function getAmounts(){
+ return {
+  monthly:Number($("monthly").value) || 0,
+  annual:Number($("annual").value) || 0,
+  late:Number($("late").value) || 0,
+  absence:Number($("absence").value) || 0,
+  other:Number($("other").value) || 0,
+  paid:Number($("paid").value) || 0
+ };
+}
+
+let previousBalance = 0;
+
+async function updateCalculation(){
+ const studentId = $("student").value;
+
+ if(studentId){
+  const {data,error} = await sb
+   .from("Fees")
+   .select('"Panding _balence"')
+   .eq("Students id",Number(studentId))
+   .order("id",{ascending:false})
+   .limit(1);
+
+  if(error){
+   alert("Previous balance error: " + error.message);
+   return;
+  }
+
+  previousBalance = Number(data?.[0]?.["Panding _balence"] || 0);
+ }else{
+  previousBalance = 0;
+ }
+
+ calculateDisplay();
+}
+
+function calculateDisplay(){
+ const a = getAmounts();
+ const total = previousBalance + a.monthly + a.annual +
+               a.late + a.absence + a.other;
+ const pending = total - a.paid;
+
+ $("previousDisplay").textContent = money(previousBalance);
+ $("totalDisplay").textContent = money(total);
+ $("pendingDisplay").textContent = money(pending);
+}
+
+["monthly","annual","late","absence","other","paid"].forEach(id=>{
+ $(id).addEventListener("input",calculateDisplay);
+});
+
+async function showRecords(){
+ const records = $("records");
+ records.textContent = "Loading records...";
+
+ const {data,error} = await sb
+  .from("Fees")
+  .select("*")
+  .order("id",{ascending:false});
+
+ if(error){
+  records.textContent = "Error: " + error.message;
+  return;
+ }
+
+ allRecords = data || [];
+ updateStats();
+ renderRecords(allRecords);
+}
+
+function updateStats(){
+ let collected = 0;
+ let latestPending = {};
+
+ allRecords.forEach(f=>{
+  collected += Number(f["Amount _paid"] || 0);
+
+  const id = String(f["Students id"]);
+  if(!(id in latestPending)){
+   latestPending[id] = Number(f["Panding _balence"] || 0);
+  }
+ });
+
+ const pending = Object.values(latestPending)
+  .reduce((sum,value)=>sum+value,0);
+
+ $("totalEntries").textContent = allRecords.length;
+ $("totalCollected").textContent = money(collected);
+ $("totalPending").textContent = money(pending);
+}
+
+function renderRecords(data){
+ const records = $("records");
+ records.replaceChildren();
+
+ if(!data.length){
+  records.textContent = "No fee records found.";
+  return;
+ }
+
+ data.forEach(f=>{
+  const studentId = String(f["Students id"]);
+  const student = studentsMap[studentId];
+  const studentName = student ? student.Name : "Student ID: " + studentId;
+
+  const previous = Number(f["Previous_Balance"] || 0);
+  const monthly = Number(f["Monthly _fee"] || 0);
+  const annual = Number(f["Anul _charge"] || 0);
+  const late = Number(f["Late fees_fine"] || 0);
+  const absence = Number(f["Absancs _fine"] || 0);
+  const other = Number(f["Other _charges"] || 0);
+  const total = previous + monthly + annual + late + absence + other;
+  const paid = Number(f["Amount _paid"] || 0);
+  const pending = Number(f["Panding _balence"] || 0);
+
+  const item = document.createElement("div");
+  item.className = "receipt";
+
+  const heading = document.createElement("h4");
+  heading.textContent = studentName + " — " + (f.Month || "");
+  item.appendChild(heading);
+
+  const details = [
+   "Class: " + (student?.Class || "—"),
+   "Previous Balance: " + money(previous),
+   "Monthly Fee: " + money(monthly),
+   "Annual Charge: " + money(annual),
+   "Late Fine: " + money(late),
+   "Absence Fine: " + money(absence),
+   "Other Charges: " + money(other),
+   "Total: " + money(total),
+   "Paid: " + money(paid),
+   "Pending: " + money(pending)
+  ];
+
+  details.forEach(line=>{
+   const p = document.createElement("p");
+   p.textContent = line;
+   item.appendChild(p);
+  });
+
+  const actions = document.createElement("div");
+  actions.className = "receipt-actions";
+
+  const printBtn = document.createElement("button");
+  printBtn.className = "print";
+  printBtn.textContent = "Print Receipt";
+  printBtn.onclick = ()=>printReceipt({
+   studentName,month:f.Month || "",details
+  });
+  actions.appendChild(printBtn);
+
+  if(isSuperAdmin){
+   const deleteBtn = document.createElement("button");
+   deleteBtn.className = "delete";
+   deleteBtn.textContent = "Delete Fee";
+
+   deleteBtn.onclick = async ()=>{
+    if(!confirm("Kya aap ye fee record delete karna chahte hain?")) return;
+
+    deleteBtn.disabled = true;
+
+    const {data:deletedRows,error} = await sb
+     .from("Fees")
+     .delete()
+     .eq("id",f.id)
+     .select("id");
+
+    deleteBtn.disabled = false;
+
+    if(error){
+     alert("Delete failed: " + error.message);
+    }else if(!deletedRows || deletedRows.length === 0){
+     alert("Record delete nahi hua. Supabase permission check karein.");
+    }else{
+     alert("Fee record deleted successfully!");
+     await showRecords();
+    }
+   };
+
+   actions.appendChild(deleteBtn);
+  }
+
+  item.appendChild(actions);
+  records.appendChild(item);
+ });
+}
+
+function printReceipt(info){
+ const popup = window.open("","_blank","width=650,height=750");
+
+ if(!popup){
+  alert("Please allow pop-ups to print the receipt.");
+  return;
+ }
+
+ const safe = text => String(text).replace(/[&<>"']/g,ch=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[ch]);
+
+ popup.document.write(`
+ <!DOCTYPE html>
+ <html>
+ <head>
+ <title>Fee Receipt</title>
+ <style>
+ body{font-family:Arial;padding:30px;color:#18304b}
+ h2{text-align:center;color:#073b78}
+ .line{border-bottom:1px solid #ddd;padding:9px 0}
+ .school{text-align:center;border-bottom:2px solid #073b78;padding-bottom:15px}
+ </style>
+ </head>
+ <body>
+ <div class="school">
+ <h2>Gurukul Vidyapeeth Public School</h2>
+ <p>VPO Baddi, Solan, Himachal Pradesh</p>
+ <h3>FEE PAYMENT RECEIPT</h3>
+ </div>
+ <h3>${safe(info.studentName)}</h3>
+ <p>Month: ${safe(info.month)}</p>
+ ${info.details.map(x=>`<div class="line">${safe(x)}</div>`).join("")}
+ <p style="margin-top:35px">Authorized Signature: __________________</p>
+ <script>window.onload=function(){window.print()}<\/script>
+ </body>
+ </html>
+ `);
+
+ popup.document.close();
+}
+
+$("search").addEventListener("input",function(){
+ const q = this.value.toLowerCase().trim();
+
+ const filtered = allRecords.filter(f=>{
+  const student = studentsMap[String(f["Students id"])];
+  const name = student?.Name || "";
+  const month = f.Month || "";
+  return name.toLowerCase().includes(q) ||
+         String(f["Students id"]).includes(q) ||
+         month.toLowerCase().includes(q);
+ });
+
+ renderRecords(filtered);
+});
+
+$("feeForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const studentId = $("student").value;
+
+ if(!studentId){
+  alert("Please select a student.");
+  return;
+ }
+
+ const a = getAmounts();
+
+ if(Object.values(a).some(n=>!Number.isFinite(n) || n<0)){
+  alert("Please enter valid fee amounts.");
+  return;
+ }
+
+ const total = previousBalance + a.monthly + a.annual +
+               a.late + a.absence + a.other;
+
+ if(a.paid > total){
+  alert("Amount paid cannot be greater than total fee.");
+  return;
+ }
+
+ const pending = total - a.paid;
+ const button = $("saveBtn");
+ button.disabled = true;
+ button.textContent = "Saving...";
+
+ try{
+  const {error} = await sb.from("Fees").insert({
+   "Students id":Number(studentId),
+   "Month":$("month").value.trim(),
+   "Monthly _fee":a.monthly,
+   "Anul _charge":a.annual,
+   "Late fees_fine":a.late,
+   "Absancs _fine":a.absence,
+   "Other _charges":a.other,
+   "Previous_Balance":previousBalance,
+   "Amount _paid":a.paid,
+   "Panding _balence":pending
+  });
+
+  if(error) throw error;
+
+  alert("Fee entry saved successfully!");
+
+  this.reset();
+  $("className").value = "";
+  previousBalance = 0;
+  calculateDisplay();
+
+  await updateCalculation();
+  await showRecords();
+
+ }catch(error){
+  alert("Fee Error: " + error.message);
+ }finally{
+  button.disabled = false;
+  button.textContent = "Save Fee Entry";
+ }
+});
+
+checkAccess().catch(error=>{
+ alert("Error: " + error.message);
+ location.replace("login.html");
 });
 </script>
+
 </body>
 </html>
-
-
-
